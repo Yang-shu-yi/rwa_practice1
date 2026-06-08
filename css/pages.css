@@ -1,0 +1,124 @@
+/* ==========================================================
+   pages.css — Page-specific Layout & Glassmorphism Effects
+   ========================================================== */
+
+/* ---------- Page Entry Animations ---------- */
+#page-explore.active   .property-card { animation: fadeIn 0.3s ease both; }
+#page-portfolio.active .stat-card     { animation: fadeIn 0.3s ease both; }
+#page-income.active    .income-month  { animation: fadeIn 0.4s ease both; }
+
+.property-card:nth-child(1) { animation-delay: 0.00s; }
+.property-card:nth-child(2) { animation-delay: 0.06s; }
+.property-card:nth-child(3) { animation-delay: 0.12s; }
+.property-card:nth-child(4) { animation-delay: 0.18s; }
+.property-card:nth-child(5) { animation-delay: 0.24s; }
+.property-card:nth-child(6) { animation-delay: 0.30s; }
+
+.stat-card:nth-child(1) { animation-delay: 0.00s; }
+.stat-card:nth-child(2) { animation-delay: 0.08s; }
+.stat-card:nth-child(3) { animation-delay: 0.16s; }
+.stat-card:nth-child(4) { animation-delay: 0.24s; }
+
+/* ---------- Glassmorphism Additions ---------- */
+.card,
+.property-card,
+.stat-card,
+.summary-card {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Subtle glass border shine on cards */
+.property-card::before,
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+}
+
+.property-card:hover::before,
+.card:hover::before {
+  opacity: 1;
+}
+
+/* Make property-card position relative for pseudo-element */
+.property-card {
+  position: relative;
+  overflow: hidden;
+}
+
+/* ---------- Property Detail Page ---------- */
+#page-detail .stat-row {
+  margin-bottom: 12px;
+}
+
+#page-detail .detail-tags {
+  margin-bottom: 14px;
+}
+
+/* Highlight card with glow */
+#page-detail .card {
+  margin-bottom: 12px;
+}
+
+/* ---------- Confirm Page ---------- */
+#page-confirm .summary-card {
+  animation: fadeIn 0.3s ease;
+}
+
+/* ---------- Portfolio Page ---------- */
+#page-portfolio .card {
+  cursor: default;
+}
+
+#page-portfolio .card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---------- Income Page ---------- */
+#page-income .sub-tabs {
+  margin-bottom: 12px;
+}
+
+/* ---------- Smooth scroll within pages ---------- */
+#page-detail {
+  padding-bottom: 24px;
+}
+
+/* ---------- Responsive Enhancements ---------- */
+@media (min-width: 600px) {
+  .app {
+    border-radius: 0;
+  }
+
+  .property-grid {
+    gap: 14px;
+  }
+
+  .stat-row {
+    gap: 12px;
+  }
+
+  .stat-card {
+    padding: 18px 14px;
+  }
+
+  .stat-card .stat-value {
+    font-size: 20px;
+  }
+}
+
+/* ---------- Dark mode accent presets for properties ---------- */
+.property-card[data-city="detroit"]       { --card-accent: #5eead4; }
+.property-card[data-city="atlanta"]       { --card-accent: #fbbf24; }
+.property-card[data-city="orlando"]       { --card-accent: #f472b6; }
+.property-card[data-city="cleveland"]     { --card-accent: #a78bfa; }
+.property-card[data-city="memphis"]       { --card-accent: #fb923c; }
+.property-card[data-city="kansas"]        { --card-accent: #34d399; }

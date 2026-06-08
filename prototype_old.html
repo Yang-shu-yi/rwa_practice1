@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">RealRWA — Tokenized Real Estate</title>
+<style>
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    background: #0a0e1a;
+    color: #e8edf5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== APP CONTAINER ===== */
+  .app {
+    max-width: 480px; margin: 0 auto; height: 100vh;
+    display: flex; flex-direction: column;
+    position: relative; overflow: hidden;
+    background: linear-gradient(180deg, #0a0e1a 0%, #0f1525 100%);
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    padding: 16px 20px 10px; display: flex; align-items: center;
+    justify-content: space-between; flex-shrink: 0;
+    background: rgba(10,14,26,0.92); backdrop-filter: blur(12px);
+    z-index: 10; border-bottom: 1px solid rgba(255,255,255,0.04);
+    min-height: 56px;
+  }
+  .header-left { display: flex; align-items: center; gap: 10px; flex:1; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .logo { font-size: 18px; font-weight: 700; letter-spacing: -0.5px; white-space: nowrap; }
+  .logo span { color: #5eead4; }
+  .logo-sub { font-size: 10px; color: #6b7280; letter-spacing: 0.8px; font-weight: 400; line-height: 1.2; }
+  .header-back { 
+    background: none; border: none; color: #9ca3af; font-size: 20px;
+    cursor: pointer; padding: 4px 6px; border-radius: 8px; display: none;
+    transition: all 0.2s;
+  }
+  .header-back:hover { background: rgba(255,255,255,0.08); color: #e8edf5; }
+  .header-back.visible { display: block; }
+
+  /* Lang Toggle */
+  .lang-toggle {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
+    color: #9ca3af; padding: 4px 10px; border-radius: 8px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .lang-toggle:hover { background: rgba(94,234,212,0.12); border-color: rgba(94,234,212,0.2); color: #5eead4; }
+  .lang-toggle .active-lang { color: #5eead4; }
+
+  /* ===== PAGES CONTAINER ===== */
+  .pages {
+    flex: 1; position: relative; overflow: hidden;
+  }
+  .page {
+    position: absolute; inset: 0; overflow-y: auto;
+    padding: 16px 20px 80px;
+    opacity: 0; transform: translateX(30px);
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .page.active {
+    opacity: 1; transform: translateX(0); pointer-events: all;
+  }
+  .page.exit { transform: translateX(-30px); opacity: 0; }
+
+  /* Scrollbar */
+  .page::-webkit-scrollbar { width: 3px; }
+  .page::-webkit-scrollbar-track { background: transparent; }
+  .page::-webkit-scrollbar-thumb { background: rgba(94,234,212,0.3); border-radius: 10px; }
+
+  /* ===== BOTTOM TAB BAR ===== */
+  .tabbar {
+    display: flex; flex-shrink: 0;
+    background: rgba(10,14,26,0.95); backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding: 6px 0 env(safe-area-inset-bottom, 6px) 0;
+    z-index: 20;
+  }
+  .tab {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 2px; padding: 8px 0 6px; cursor: pointer;
+    border: none; background: none; color: #4b5563;
+    font-size: 10px; font-weight: 500; transition: all 0.25s;
+    letter-spacing: 0.3px;
+  }
+  .tab .tab-icon { font-size: 22px; line-height: 1; transition: transform 0.2s; }
+  .tab.active { color: #5eead4; }
+  .tab.active .tab-icon { transform: translateY(-2px); }
+  .tab:hover { color: #9ca3af; }
+
+  /* ===== COMPONENTS ===== */
+  .section-title {
+    font-size: 13px; font-weight: 600; color: #6b7280;
+    letter-spacing: 1px; text-transform: uppercase; margin: 20px 0 12px;
+  }
+  .section-title:first-of-type { margin-top: 4px; }
+
+  /* Cards */
+  .card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px; padding: 16px;
+    transition: all 0.25s; cursor: pointer;
+  }
+  .card:hover { border-color: rgba(94,234,212,0.2); transform: translateY(-1px); }
+  .card:active { transform: scale(0.99); }
+
+  /* Property Grid */
+  .property-grid { display: flex; flex-direction: column; gap: 12px; }
+
+  .property-card {
+    display: flex; gap: 14px; padding: 14px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px; cursor: pointer;
+    transition: all 0.25s;
+  }
+  .property-card:hover { border-color: rgba(94,234,212,0.2); transform: translateY(-1px); }
+  .property-card:active { transform: scale(0.99); }
+
+  .property-thumb {
+    width: 80px; height: 80px; border-radius: 12px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; position: relative; overflow: hidden;
+  }
+  .property-thumb .city-bg {
+    position: absolute; inset: 0; opacity: 0.3;
+    background: linear-gradient(135deg, #5eead4, #0d9488);
+  }
+  .property-info { flex: 1; min-width: 0; }
+  .property-info h3 { font-size: 15px; font-weight: 600; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .property-info .address { font-size: 12px; color: #6b7280; margin-bottom: 6px; }
+  .property-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; }
+  .property-meta .label { color: #6b7280; }
+  .property-meta .value { color: #e8edf5; font-weight: 500; }
+  .property-meta .yield { color: #5eead4; font-weight: 700; }
+  .funding-bar {
+    margin-top: 8px; height: 4px; background: rgba(255,255,255,0.08);
+    border-radius: 4px; overflow: hidden;
+  }
+  .funding-fill {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, #5eead4, #0d9488);
+    transition: width 1s ease;
+  }
+
+  /* Stat Cards Row */
+  .stat-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .stat-card {
+    flex: 1; padding: 14px 12px; border-radius: 14px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+    border: 1px solid rgba(255,255,255,0.05);
+    text-align: center;
+  }
+  .stat-card .stat-label { font-size: 10px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-card .stat-value { font-size: 18px; font-weight: 700; margin-top: 4px; color: #e8edf5; }
+  .stat-card .stat-value.green { color: #5eead4; }
+  .stat-card .stat-value.gold { color: #fbbf24; }
+  .stat-card .stat-value.small { font-size: 14px; }
+
+  /* Filter Bar */
+  .filter-bar {
+    display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto;
+    padding-bottom: 4px; -webkit-overflow-scrolling: touch;
+  }
+  .filter-bar::-webkit-scrollbar { height: 0; }
+  .filter-chip {
+    padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
+    color: #9ca3af; cursor: pointer; white-space: nowrap;
+    transition: all 0.2s; flex-shrink: 0;
+  }
+  .filter-chip.active { background: rgba(94,234,212,0.15); border-color: #5eead4; color: #5eead4; }
+  .filter-chip:hover { background: rgba(255,255,255,0.1); }
+
+  /* Buttons */
+  .btn-primary {
+    display: block; width: 100%; padding: 14px; border-radius: 14px;
+    background: linear-gradient(135deg, #5eead4, #0d9488);
+    border: none; color: #0a0e1a; font-size: 16px; font-weight: 700;
+    cursor: pointer; transition: all 0.25s;
+    text-align: center;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(94,234,212,0.2); }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-secondary {
+    display: block; width: 100%; padding: 14px; border-radius: 14px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    color: #e8edf5; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: all 0.25s; text-align: center;
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.1); }
+
+  /* Quick Amount */
+  .quick-amounts {
+    display: flex; gap: 8px; margin: 12px 0 16px;
+  }
+  .quick-amount {
+    flex: 1; padding: 10px; border-radius: 10px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    color: #9ca3af; font-size: 13px; font-weight: 600; text-align: center;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .quick-amount:hover, .quick-amount.active { border-color: #5eead4; color: #5eead4; background: rgba(94,234,212,0.08); }
+
+  /* Input */
+  .input-group { margin: 12px 0; }
+  .input-group label { font-size: 12px; color: #6b7280; display: block; margin-bottom: 6px; font-weight: 500; }
+  .amount-input {
+    width: 100%; padding: 14px 16px; border-radius: 12px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    color: #e8edf5; font-size: 24px; font-weight: 700;
+    outline: none; transition: border-color 0.2s;
+  }
+  .amount-input:focus { border-color: #5eead4; }
+  .amount-input::placeholder { color: #4b5563; }
+
+  /* Detail Tags */
+  .detail-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .detail-tag {
+    padding: 6px 12px; border-radius: 8px; font-size: 12px;
+    background: rgba(94,234,212,0.08); color: #5eead4; border: 1px solid rgba(94,234,212,0.15);
+  }
+
+  /* Info Rows */
+  .info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .label { color: #6b7280; font-size: 14px; }
+  .info-row .value { color: #e8edf5; font-size: 14px; font-weight: 500; }
+
+  /* Summary Card */
+  .summary-card {
+    background: linear-gradient(145deg, rgba(94,234,212,0.06), rgba(13,148,136,0.04));
+    border: 1px solid rgba(94,234,212,0.15);
+    border-radius: 16px; padding: 18px; margin: 12px 0;
+  }
+  .summary-card .line { display: flex; justify-content: space-between; padding: 8px 0; }
+  .summary-card .line:not(:last-child) { border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .summary-card .label { color: #9ca3af; font-size: 13px; }
+  .summary-card .value { font-weight: 600; font-size: 14px; }
+  .summary-card .total { font-size: 18px; color: #5eead4; font-weight: 700; }
+
+  /* Payment Options */
+  .payment-options { display: flex; gap: 10px; margin: 12px 0; }
+  .payment-option {
+    flex: 1; padding: 12px; border-radius: 12px; text-align: center;
+    background: rgba(255,255,255,0.04); border: 2px solid rgba(255,255,255,0.08);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .payment-option.active { border-color: #5eead4; background: rgba(94,234,212,0.08); }
+  .payment-option .pay-icon { font-size: 24px; }
+  .payment-option .pay-label { font-size: 12px; margin-top: 4px; color: #9ca3af; }
+
+  /* Modal / Overlay */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px); z-index: 100;
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: linear-gradient(145deg, #1a1f35, #0f1525);
+    border: 1px solid rgba(94,234,212,0.2);
+    border-radius: 24px; padding: 32px 24px 24px; max-width: 380px;
+    width: 100%; text-align: center;
+    animation: modalIn 0.3s ease;
+  }
+  @keyframes modalIn {
+    from { transform: scale(0.9) translateY(20px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .modal-icon { font-size: 56px; margin-bottom: 12px; }
+  .modal-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .modal-sub { font-size: 14px; color: #6b7280; margin-bottom: 20px; line-height: 1.5; }
+  .modal-highlight { color: #5eead4; font-weight: 700; }
+  .modal-btns { display: flex; flex-direction: column; gap: 10px; }
+
+  /* Portfolio holdings */
+  .holding-item {
+    display: flex; align-items: center; gap: 14px; padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .holding-item:last-child { border-bottom: none; }
+  .holding-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .holding-info { flex: 1; }
+  .holding-info h4 { font-size: 14px; font-weight: 600; }
+  .holding-info .sub { font-size: 11px; color: #6b7280; }
+  .holding-right { text-align: right; }
+  .holding-right .val { font-size: 14px; font-weight: 600; }
+  .holding-right .chg { font-size: 11px; color: #5eead4; }
+
+  /* Income Timeline */
+  .income-total { text-align: center; padding: 20px 0 16px; }
+  .income-total .big { font-size: 36px; font-weight: 700; color: #5eead4; }
+  .income-total .lbl { font-size: 12px; color: #6b7280; margin-top: 2px; }
+
+  .income-month { margin-bottom: 16px; }
+  .income-month .month-header { font-size: 13px; font-weight: 600; color: #9ca3af; margin-bottom: 8px; }
+  .income-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 12px; border-radius: 10px;
+    background: rgba(255,255,255,0.03); margin-bottom: 4px;
+  }
+  .income-item .prop { font-size: 13px; }
+  .income-item .amt { font-size: 13px; font-weight: 600; }
+  .income-item .status { font-size: 10px; color: #5eead4; }
+
+  /* Tabs in page */
+  .sub-tabs { display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto; }
+  .sub-tab {
+    padding: 6px 14px; border-radius: 16px; font-size: 12px;
+    background: rgba(255,255,255,0.04); border: 1px solid transparent;
+    color: #6b7280; cursor: pointer; white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .sub-tab.active { background: rgba(94,234,212,0.1); border-color: rgba(94,234,212,0.2); color: #5eead4; }
+
+  /* Chart bars */
+  .chart-bars { display: flex; gap: 4px; align-items: flex-end; height: 60px; margin: 12px 0; }
+  .chart-bar {
+    flex: 1; border-radius: 4px 4px 0 0;
+    background: linear-gradient(180deg, #5eead4, #0d9488);
+    transition: height 0.8s ease; min-height: 4px;
+  }
+
+  /* Profile placeholder */
+  .profile-avatar { width: 72px; height: 72px; border-radius: 50%; margin: 20px auto 12px; background: linear-gradient(135deg, #5eead4, #0d9488); display: flex; align-items: center; justify-content: center; font-size: 32px; }
+  .profile-name { text-align: center; font-size: 18px; font-weight: 600; }
+  .profile-email { text-align: center; font-size: 12px; color: #6b7280; margin-bottom: 20px; }
+  .profile-item { display: flex; align-items: center; gap: 12px; padding: 14px 12px; border-radius: 12px; cursor: pointer; transition: background 0.2s; }
+  .profile-item:hover { background: rgba(255,255,255,0.04); }
+  .profile-item .p-icon { font-size: 18px; width: 24px; }
+  .profile-item .p-label { flex: 1; font-size: 14px; }
+  .profile-item .p-arrow { color: #4b5563; }
+
+  /* Loading shimmer for cards */
+  @keyframes shimmer { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+
+  /* Responsive - wider screens get a nicer container */
+  @media (min-width: 600px) {
+    .app { border-left: 1px solid rgba(255,255,255,0.05); border-right: 1px solid rgba(255,255,255,0.05); }
+  }
+
+  /* Animations for counter */
+  .count-up { display: inline-block; }
+
+  /* Status badge */
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 6px;
+    font-size: 10px; font-weight: 600;
+  }
+  .badge-green { background: rgba(94,234,212,0.12); color: #5eead4; }
+
+  /* Misc */
+  .text-center { text-align: center; }
+  .mt-8 { margin-top: 8px; }
+  .mt-16 { margin-top: 16px; }
+  .mb-8 { margin-bottom: 8px; }
+  .gap-8 { gap: 8px; }
+  .flex { display: flex; }
+  .flex-between { display: flex; justify-content: space-between; align-items: center; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="header-left">
+      <button class="header-back" id="backBtn" onclick="goBack()">←</button>
+      <div>
+        <div class="logo">Real<span>RWA</span></div>
+        <div class="logo-sub" id="logoSub">TOKENIZED REAL ESTATE</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="lang-toggle" id="langBtn" onclick="toggleLang()"><span class="active-lang">EN</span> | 中文</button>
+    </div>
+  </header>
+
+  <!-- ===== PAGES ===== -->
+  <div class="pages">
+
+    <!-- PAGE 1: EXPLORE -->
+    <div class="page active" id="page-explore">
+      <div class="flex-between mb-8" style="margin-top:4px;">
+        <span class="section-title" style="margin:0;" data-i18n="availProps">Available Properties</span>
+        <span style="font-size:12px;color:#6b7280;"><span id="propCount">6</span> <span data-i18n="propsCount">properties</span></span>
+      </div>
+      <div class="filter-bar" id="filterBar">
+        <span class="filter-chip active" data-filter="all" data-i18n="filterAll">All</span>
+        <span class="filter-chip" data-filter="detroit">Detroit</span>
+        <span class="filter-chip" data-filter="atlanta">Atlanta</span>
+        <span class="filter-chip" data-filter="orlando">Orlando</span>
+        <span class="filter-chip" data-filter="high-yield" data-i18n="filterHighYield">High Yield</span>
+      </div>
+      <div class="property-grid" id="propertyGrid"></div>
+    </div>
+
+    <!-- PAGE 2: PROPERTY DETAIL -->
+    <div class="page" id="page-detail">
+      <div id="detailContent"></div>
+    </div>
+
+    <!-- PAGE 3: CONFIRMATION -->
+    <div class="page" id="page-confirm">
+      <div class="section-title" data-i18n="confirmTitle">Confirm Investment</div>
+      <div class="summary-card" id="confirmSummary"></div>
+      <div class="section-title mt-16" data-i18n="paymentMethod">Payment Method</div>
+      <div class="payment-options">
+        <div class="payment-option active" onclick="selectPay(this)"><div class="pay-icon">◈</div><div class="pay-label">USDC</div></div>
+        <div class="payment-option" onclick="selectPay(this)"><div class="pay-icon">💳</div><div class="pay-label" data-i18n="creditCard">Credit Card</div></div>
+      </div>
+      <div style="font-size:12px;color:#4b5563;margin-bottom:16px;" data-i18n="settlement">Settlement: T+1 business day</div>
+      <button class="btn-primary" onclick="confirmInvestment()" data-i18n="btnConfirm">Confirm Investment</button>
+    </div>
+
+    <!-- PAGE 4: PORTFOLIO -->
+    <div class="page" id="page-portfolio">
+      <div class="section-title" data-i18n="portTitle">Portfolio Overview</div>
+      <div class="stat-row">
+        <div class="stat-card"><div class="stat-label" data-i18n="lblInvested">Invested</div><div class="stat-value small" id="portInvested">$1,000</div></div>
+        <div class="stat-card"><div class="stat-label" data-i18n="lblValue">Value</div><div class="stat-value small green" id="portValue">$1,037</div></div>
+        <div class="stat-card"><div class="stat-label" data-i18n="lblReturns">Returns</div><div class="stat-value small gold" id="portReturns">$66.20</div></div>
+        <div class="stat-card"><div class="stat-label" data-i18n="lblReturnPct">Return %</div><div class="stat-value small green" id="portReturnPct">+6.62%</div></div>
+      </div>
+      <div class="card" style="padding:12px 16px;">
+        <div class="flex-between"><span style="font-size:12px;color:#6b7280;" data-i18n="chartLabel">Portfolio Value (Last 6M)</span></div>
+        <div class="chart-bars" id="chartBars"></div>
+        <div class="flex-between" style="font-size:10px;color:#4b5563;">
+          <span data-i18n="chartJan">Jan</span><span data-i18n="chartFeb">Feb</span><span data-i18n="chartMar">Mar</span><span data-i18n="chartApr">Apr</span><span data-i18n="chartMay">May</span><span data-i18n="chartJun">Jun</span>
+        </div>
+      </div>
+      <div class="section-title" data-i18n="yourHoldings">Your Holdings</div>
+      <div class="card" id="holdingsList"></div>
+    </div>
+
+    <!-- PAGE 5: INCOME -->
+    <div class="page" id="page-income">
+      <div class="income-total">
+        <div style="font-size:12px;color:#6b7280;" data-i18n="totalEarned">Total Earned All Time</div>
+        <div class="big">$66.20</div>
+        <div style="font-size:13px;color:#9ca3af;margin-top:4px;"><span data-i18n="thisMonth">This month:</span> <span style="color:#5eead4;font-weight:600;">$6.77</span></div>
+      </div>
+      <div class="sub-tabs" id="incomeTabs">
+        <span class="sub-tab active" data-filter="all" data-i18n="filterAll">All</span>
+        <span class="sub-tab" data-filter="Main">123 Main St</span>
+        <span class="sub-tab" data-filter="Oak">456 Oak Ave</span>
+        <span class="sub-tab" data-filter="Pine">789 Pine Rd</span>
+      </div>
+      <div id="incomeTimeline"></div>
+    </div>
+
+    <!-- PAGE 6: PROFILE -->
+    <div class="page" id="page-profile">
+      <div class="profile-avatar">👤</div>
+      <div class="profile-name">Alex Chen</div>
+      <div class="profile-email">alex.chen@email.com</div>
+      <div class="card" style="padding:8px;">
+        <div class="profile-item"><span class="p-icon">👤</span><span class="p-label" data-i18n="personalInfo">Personal Info</span><span class="p-arrow">›</span></div>
+        <div class="profile-item"><span class="p-icon">🔔</span><span class="p-label" data-i18n="notifications">Notifications</span><span class="p-arrow">›</span></div>
+        <div class="profile-item"><span class="p-icon">🔒</span><span class="p-label" data-i18n="security">Security</span><span class="p-arrow">›</span></div>
+        <div class="profile-item"><span class="p-icon">📄</span><span class="p-label" data-i18n="documents">Documents</span><span class="p-arrow">›</span></div>
+        <div class="profile-item"><span class="p-icon">⚙️</span><span class="p-label" data-i18n="settings">Settings</span><span class="p-arrow">›</span></div>
+      </div>
+    </div>
+
+  </div><!-- /pages -->
+
+  <!-- ===== TAB BAR ===== -->
+  <nav class="tabbar" id="tabbar">
+    <button class="tab active" data-page="explore" onclick="navigateTo(this)">
+      <span class="tab-icon">🏠</span> <span data-i18n="tabExplore">Explore</span>
+    </button>
+    <button class="tab" data-page="portfolio" onclick="navigateTo(this)">
+      <span class="tab-icon">📊</span> <span data-i18n="tabPortfolio">Portfolio</span>
+    </button>
+    <button class="tab" data-page="income" onclick="navigateTo(this)">
+      <span class="tab-icon">💰</span> <span data-i18n="tabIncome">Income</span>
+    </button>
+    <button class="tab" data-page="profile" onclick="navigateTo(this)">
+      <span class="tab-icon">👤</span> <span data-i18n="tabProfile">Profile</span>
+    </button>
+  </nav>
+
+  <!-- ===== SUCCESS MODAL ===== -->
+  <div class="modal-overlay" id="successModal">
+    <div class="modal-box">
+      <div class="modal-icon">🎉</div>
+      <div class="modal-title" data-i18n="modalTitle">Congratulations!</div>
+      <div class="modal-sub" id="modalSub">You now own <span class="modal-highlight" id="modalTokens">0</span> tokens in <span class="modal-highlight" id="modalProperty">123 Main St</span></div>
+      <div class="modal-btns">
+        <button class="btn-primary" onclick="closeModal('portfolio')" data-i18n="btnPortfolio">View My Portfolio</button>
+        <button class="btn-secondary" onclick="closeModal('explore')" data-i18n="btnExplore">Keep Exploring</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ===== DATA =====
+const properties = [
+  { id:0, city:"Detroit",   addr:"123 Main St, Detroit, MI 48201",         type:"3BR/2BA Single Family", typeZh:"3房2衛 獨棟住宅", sqft:"1,450",val:785000,tokens:78500,fundedPct:72,yield:7.2,rent:4700,year:2019,highlight:"Emerging commercial district | Recently renovated roof/HVAC | Mgmt rating 4.8⭐", highlightZh:"新興商業區 | 屋頂/HVAC新翻修 | 管理評分4.8⭐", loc:"detroit", color:"#5eead4" },
+  { id:1, city:"Atlanta",   addr:"456 Oak Ave, Atlanta, GA 30312",         type:"2BR/1BA Apartment",      typeZh:"2房1衛 公寓", sqft:"950",  val:452000,tokens:45200,fundedPct:45,yield:8.5,rent:3200,year:2021,highlight:"Strong rental demand | Near MARTA transit | Professional mgmt", highlightZh:"租賃需求強勁 | 近MARTA捷運 | 專業管理", loc:"atlanta", color:"#fbbf24" },
+  { id:2, city:"Orlando",   addr:"789 Pine Rd, Orlando, FL 32801",         type:"4BR/3BA Vacation Home",  typeZh:"4房3衛 度假屋", sqft:"2,100",val:1120000,tokens:112000,fundedPct:91,yield:9.1,rent:8500,year:2020,highlight:"Tourist hotspot | High seasonal demand | Fully furnished", highlightZh:"旅遊熱點 | 季節性需求高 | 全配家具", loc:"orlando", color:"#f472b6" },
+  { id:3, city:"Cleveland", addr:"321 Elm St, Cleveland, OH 44115",        type:"2BR/2BA Townhouse",      typeZh:"2房2衛 連排住宅", sqft:"1,200",val:520000,tokens:52000,fundedPct:23,yield:6.8,rent:2950,year:2018,highlight:"Affordable entry point | Stable tenant base | New windows 2024", highlightZh:"入門價格親民 | 租客穩定 | 2024年更換窗戶", loc:"cleveland", color:"#a78bfa" },
+  { id:4, city:"Memphis",   addr:"654 Maple Dr, Memphis, TN 38107",        type:"3BR/2BA Single Family",  typeZh:"3房2衛 獨棟住宅", sqft:"1,350",val:638000,tokens:63800,fundedPct:58,yield:7.9,rent:4200,year:2017,highlight:"Growing job market | Near FedEx hub | Recent kitchen remodel", highlightZh:"就業市場成長中 | 近FedEx轉運中心 | 廚房新裝修", loc:"memphis", color:"#fb923c" },
+  { id:5, city:"Kansas City", addr:"987 Cedar Ln, Kansas City, MO 64101",  type:"1BR/1BA Apartment",      typeZh:"1房1衛 公寓", sqft:"750",  val:325000,tokens:32500,fundedPct:15,yield:6.5,rent:1760,year:2022,highlight:"New construction | Low maintenance | Ideal for beginners", highlightZh:"新建案 | 低維護成本 | 適合新手入門", loc:"kc", color:"#34d399" }
+];
+
+const userHoldings = [
+  { pid:0, tokens:50, invested:500  },
+  { pid:1, tokens:30, invested:300  },
+  { pid:2, tokens:20, invested:200  }
+];
+
+const incomeData = [
+  { month:"Dec 2025", items:[{pid:0,amt:2.20}] },
+  { month:"Jan 2026", items:[{pid:0,amt:2.25},{pid:1,amt:2.35}] },
+  { month:"Feb 2026", items:[{pid:0,amt:2.30},{pid:1,amt:2.40},{pid:2,amt:1.70}] },
+  { month:"Mar 2026", items:[{pid:0,amt:2.35},{pid:1,amt:2.45},{pid:2,amt:1.75}] },
+  { month:"Apr 2026", items:[{pid:0,amt:2.38},{pid:1,amt:2.50},{pid:2,amt:1.78}] },
+  { month:"May 2026", items:[{pid:0,amt:2.40},{pid:1,amt:2.55},{pid:2,amt:1.82}] }
+];
+
+// ===== I18N =====
+const lang = { current: 'en' };
+const T = {
+  en: {
+    // Header
+    logoSub: 'TOKENIZED REAL ESTATE',
+    // Tab bar
+    tabExplore: 'Explore', tabPortfolio: 'Portfolio', tabIncome: 'Income', tabProfile: 'Profile',
+    // Explore page
+    availProps: 'Available Properties', propsCount: 'properties',
+    filterAll: 'All', filterHighYield: 'High Yield',
+    labelToken: 'Token', labelYield: 'Yield', labelFunded: 'Funded',
+    // Detail page
+    totalVal: 'Total Value', tokenPrice: 'Token Price',
+    monthlyRent: 'Monthly Rent', mgmtFee: 'Management Fee (20%)', netIncome: 'Net Monthly Income',
+    fundingProgress: 'Funding Progress', raised: 'raised', of: 'of',
+    yourInvest: 'Your Investment', investAmt: 'Investment Amount (USD)',
+    tokensRecv: 'Tokens Received', estMonthly: 'Est. Monthly Income', estAnnual: 'Est. Annual Yield',
+    investNow: 'Invest Now',
+    tenantTag: 'Tenant: Active (lease thru 2027/03)',
+    // Confirm page
+    confirmTitle: 'Confirm Investment', paymentMethod: 'Payment Method',
+    settlement: 'Settlement: T+1 business day', btnConfirm: 'Confirm Investment',
+    lblProperty: 'Property', lblInvestment: 'Investment', lblTokensRecv: 'Tokens Received',
+    lblEstMonthly: 'Est. Monthly Income', lblAnnualYield: 'Annual Yield',
+    // Modal
+    modalTitle: 'Congratulations!',
+    modalSub: 'You now own {tokens} tokens in {prop}',
+    btnPortfolio: 'View My Portfolio', btnExplore: 'Keep Exploring',
+    // Portfolio page
+    portTitle: 'Portfolio Overview',
+    lblInvested: 'Invested', lblValue: 'Value', lblReturns: 'Returns', lblReturnPct: 'Return %',
+    chartLabel: 'Portfolio Value (Last 6M)', yourHoldings: 'Your Holdings',
+    // Income page
+    totalEarned: 'Total Earned All Time', thisMonth: 'This month:',
+    // Profile page
+    personalInfo: 'Personal Info', notifications: 'Notifications',
+    security: 'Security', documents: 'Documents', settings: 'Settings',
+    // Tokens
+    tokensUnit: 'tokens', perMonth: '/mo',
+    // Tenant generic
+    tenantGeneric: 'Tenant stable, lease thru 2027/03',
+    // Credit card
+    creditCard: 'Credit Card',
+    // Chart months
+    chartJan: 'Jan', chartFeb: 'Feb', chartMar: 'Mar', chartApr: 'Apr', chartMay: 'May', chartJun: 'Jun',
+  },
+  zh: {
+    logoSub: '代幣化房地產',
+    tabExplore: '探索', tabPortfolio: '投資組合', tabIncome: '收益', tabProfile: '個人',
+    availProps: '可投資房產', propsCount: '間房產',
+    filterAll: '全部', filterHighYield: '高報酬',
+    labelToken: '代幣', labelYield: '報酬率', labelFunded: '已募資',
+    totalVal: '總估值', tokenPrice: '代幣價格',
+    monthlyRent: '月租金', mgmtFee: '管理費 (20%)', netIncome: '月淨收益',
+    fundingProgress: '募資進度', raised: '已募資', of: '／',
+    yourInvest: '你的投資', investAmt: '投資金額 (USD)',
+    tokensRecv: '獲得代幣', estMonthly: '預計月收益', estAnnual: '預計年報酬率',
+    investNow: '立即投資',
+    tenantTag: '租客穩定，租約至 2027/03',
+    confirmTitle: '確認投資', paymentMethod: '付款方式',
+    settlement: '結算：T+1 工作日', btnConfirm: '確認投資',
+    lblProperty: '房產', lblInvestment: '投資金額', lblTokensRecv: '獲得代幣',
+    lblEstMonthly: '預計月收益', lblAnnualYield: '年報酬率',
+    modalTitle: '恭喜！',
+    modalSub: '你已擁有 {prop} 的 {tokens} 個代幣',
+    btnPortfolio: '查看投資組合', btnExplore: '繼續探索',
+    portTitle: '投資組合總覽',
+    lblInvested: '總投入', lblValue: '當前價值', lblReturns: '累積收益', lblReturnPct: '總報酬率',
+    chartLabel: '投資組合價值（近6月）', yourHoldings: '你的持倉',
+    totalEarned: '累積總收益', thisMonth: '本月：',
+    personalInfo: '個人資訊', notifications: '通知設定',
+    security: '安全性', documents: '文件', settings: '設定',
+    tokensUnit: '個代幣', perMonth: '/月',
+    tenantGeneric: '租客穩定，租約至 2027/03',
+    creditCard: '信用卡',
+    chartJan: '1月', chartFeb: '2月', chartMar: '3月', chartApr: '4月', chartMay: '5月', chartJun: '6月',
+  }
+};
+function t(key, ...args) {
+  let val = T[lang.current][key];
+  if (val === undefined) val = T['en'][key] || key;
+  // Replace {0}, {1} or named {prop}, {tokens} etc.
+  if (args.length) args.forEach((a, i) => { val = val.replace(`{${i}}`, a).replace(`{${Object.keys(T.en).find(k => T.en[k]===val)?.[0] || ''}}`, a); });
+  return val;
+}
+function tr(textEn, textZh) { return lang.current === 'zh' ? textZh : textEn; }
+
+function toggleLang() {
+  lang.current = lang.current === 'en' ? 'zh' : 'en';
+  document.getElementById('langBtn').innerHTML = lang.current === 'en'
+    ? '<span class="active-lang">EN</span> | 中文'
+    : 'EN | <span class="active-lang">中文</span>';
+  document.getElementById('pageTitle').textContent = lang.current === 'en'
+    ? 'RealRWA — Tokenized Real Estate' : 'RealRWA — 代幣化房地產';
+  applyLang();
+  // Re-render current page
+  if (currentPage === 'explore') renderProperties(document.querySelector('.filter-chip.active')?.dataset?.filter || 'all');
+  if (currentPage === 'portfolio') renderPortfolio();
+  if (currentPage === 'income') renderIncome(document.querySelector('.sub-tab.active')?.dataset?.filter || 'all');
+  if (currentPage === 'detail' && selectedProperty) openDetail(properties.indexOf(selectedProperty));
+  if (currentPage === 'confirm' && selectedProperty) renderConfirmSummary();
+}
+
+function applyLang() {
+  document.getElementById('logoSub').textContent = t('logoSub');
+  // Elements with data-i18n
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    el.textContent = t(key);
+  });
+}
+
+// ===== STATE =====
+let currentPage = 'explore';
+let pageStack = ['explore'];
+let selectedProperty = null;
+let investAmount = 500;
+let selectedPay = 'USDC';
+
+// ===== NAVIGATION =====
+function navigateTo(el) {
+  const page = el.dataset.page;
+  if (page === currentPage) return;
+  // Clear stack on tab switch
+  pageStack = [page];
+  switchPage(page);
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('backBtn').classList.remove('visible');
+}
+
+function goBack() {
+  if (pageStack.length > 1) {
+    pageStack.pop();
+    const prev = pageStack[pageStack.length-1];
+    switchPage(prev);
+    if (pageStack.length <= 1) document.getElementById('backBtn').classList.remove('visible');
+    // Update tab
+    document.querySelectorAll('.tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.page === prev);
+    });
+  }
+}
+
+function switchPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active','exit'));
+  const target = document.getElementById('page-'+id);
+  if (target) {
+    target.classList.add('active');
+    currentPage = id;
+    if (id === 'portfolio') renderPortfolio();
+    if (id === 'income') renderIncome();
+  }
+}
+
+function pushPage(id) {
+  pageStack.push(id);
+  switchPage(id);
+  document.getElementById('backBtn').classList.add('visible');
+}
+
+// ===== RENDER PROPERTIES =====
+function renderProperties(filter) {
+  const grid = document.getElementById('propertyGrid');
+  let list = properties;
+  if (filter && filter !== 'all') {
+    if (filter === 'high-yield') list = properties.filter(p => p.yield >= 8);
+    else list = properties.filter(p => p.loc === filter);
+  }
+  document.getElementById('propCount').textContent = list.length;
+  applyLang();
+  grid.innerHTML = list.map(p => `
+    <div class="property-card" onclick="openDetail(${p.id})">
+      <div class="property-thumb" style="background:${p.color}22;">
+        <div class="city-bg" style="background:linear-gradient(135deg,${p.color},${p.color}88);"></div>
+        🏠
+      </div>
+      <div class="property-info">
+        <h3>${p.city}</h3>
+        <div class="address">${p.addr}</div>
+        <div class="property-meta">
+          <span><span class="label">${t('labelToken')} </span><span class="value">$${p.val/1000}K</span></span>
+          <span><span class="label">${t('labelYield')} </span><span class="yield">${p.yield}%</span></span>
+          <span><span class="label">${t('labelFunded')} </span><span class="value">${p.fundedPct}%</span></span>
+        </div>
+        <div class="funding-bar"><div class="funding-fill" style="width:${p.fundedPct}%"></div></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// Filter chips
+document.addEventListener('DOMContentLoaded', () => {
+  renderProperties('all');
+  renderPortfolio();
+  renderIncome();
+  renderChart();
+  document.getElementById('filterBar').addEventListener('click', (e) => {
+    const chip = e.target.closest('.filter-chip');
+    if (!chip) return;
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    renderProperties(chip.dataset.filter);
+  });
+  // Income tabs
+  document.getElementById('incomeTabs').addEventListener('click', (e) => {
+    const tab = e.target.closest('.sub-tab');
+    if (!tab) return;
+    document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    renderIncome(tab.dataset.filter);
+  });
+});
+
+// ===== PROPERTY DETAIL =====
+function openDetail(id) {
+  selectedProperty = properties[id];
+  investAmount = 500;
+  const p = selectedProperty;
+  const mgmt = Math.round(p.rent * 0.2);
+  const net = p.rent - mgmt;
+  const div = document.getElementById('detailContent');
+  const builtLabel = lang.current === 'zh' ? '建於' : 'Built';
+  const ptype = lang.current === 'zh' ? p.typeZh : p.type;
+  const phl = lang.current === 'zh' ? p.highlightZh : p.highlight;
+  const sqftLabel = lang.current === 'zh' ? '平方英尺' : 'sqft';
+  div.innerHTML = `
+    <div style="height:160px;border-radius:16px;background:linear-gradient(135deg,${p.color}44,${p.color}11);display:flex;align-items:center;justify-content:center;font-size:48px;margin-bottom:16px;border:1px solid rgba(255,255,255,0.06);">🏠</div>
+    <h2 style="font-size:18px;font-weight:700;">${p.addr}</h2>
+    <div style="font-size:12px;color:#6b7280;margin-bottom:12px;">${ptype} · ${p.sqft} ${sqftLabel} · ${builtLabel} ${p.year}</div>
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-label">${t('totalVal')}</div><div class="stat-value small">$${(p.val/1000).toFixed(0)}K</div></div>
+      <div class="stat-card"><div class="stat-label">${t('tokenPrice')}</div><div class="stat-value small green">$${(p.val/p.tokens).toFixed(2)}</div></div>
+      <div class="stat-card"><div class="stat-label">${t('labelYield')}</div><div class="stat-value small gold">${p.yield}%</div></div>
+    </div>
+    <div class="detail-tags">
+      <span class="detail-tag">📍 ${p.city}</span>
+      <span class="detail-tag">👥 ${t('tenantTag')}</span>
+    </div>
+    <div class="card" style="padding:12px 14px;">
+      <div class="info-row"><span class="label">${t('monthlyRent')}</span><span class="value">$${p.rent.toLocaleString()}</span></div>
+      <div class="info-row"><span class="label">${t('mgmtFee')}</span><span class="value" style="color:#ef4444;">-$${mgmt.toLocaleString()}</span></div>
+      <div class="info-row"><span class="label" style="font-weight:600;color:#e8edf5;">${t('netIncome')}</span><span class="value" style="color:#5eead4;font-weight:700;">$${net.toLocaleString()}</span></div>
+    </div>
+    <div style="margin:12px 0;">
+      <div class="flex-between"><span style="font-size:13px;color:#9ca3af;">${t('fundingProgress')}</span><span style="font-size:13px;font-weight:600;">${p.fundedPct}%</span></div>
+      <div class="funding-bar" style="margin-top:4px;"><div class="funding-fill" style="width:${p.fundedPct}%"></div></div>
+      <div style="font-size:11px;color:#4b5563;margin-top:4px;">$${(p.val * p.fundedPct/100).toLocaleString()} ${t('raised')} ${t('of')} $${p.val.toLocaleString()}</div>
+    </div>
+    <div style="font-size:12px;color:#5eead4;background:rgba(94,234,212,0.06);padding:10px 14px;border-radius:10px;margin-bottom:16px;">✨ ${phl}</div>
+    <div class="section-title">${t('yourInvest')}</div>
+    <div class="input-group">
+      <label>${t('investAmt')}</label>
+      <input class="amount-input" type="number" id="investInput" value="500" min="50" oninput="calcInvestment()">
+    </div>
+    <div class="quick-amounts">
+      <span class="quick-amount" onclick="setAmount(100,this)">$100</span>
+      <span class="quick-amount active" onclick="setAmount(500,this)">$500</span>
+      <span class="quick-amount" onclick="setAmount(1000,this)">$1,000</span>
+      <span class="quick-amount" onclick="setAmount(5000,this)">$5,000</span>
+    </div>
+    <div class="summary-card" id="investCalc">
+      <div class="line"><span class="label">${t('tokensRecv')}</span><span class="value" id="calcTokens">50</span></div>
+      <div class="line"><span class="label">${t('estMonthly')}</span><span class="value" style="color:#5eead4;" id="calcIncome">$${(net/p.tokens * 500).toFixed(2)}</span></div>
+      <div class="line"><span class="label">${t('estAnnual')}</span><span class="value" style="color:#fbbf24;">${p.yield}%</span></div>
+    </div>
+    <button class="btn-primary mt-8" onclick="goToConfirm()">${t('investNow')}</button>
+  `;
+  pushPage('detail');
+}
+
+function calcInvestment() {
+  const input = document.getElementById('investInput');
+  let amt = parseFloat(input.value) || 0;
+  if (amt < 50) amt = 50;
+  investAmount = amt;
+  const p = selectedProperty;
+  const tokenPrice = p.val / p.tokens;
+  const tokens = amt / tokenPrice;
+  const monthlyPerToken = (p.rent * 0.8) / p.tokens;
+  document.getElementById('calcTokens').textContent = tokens.toFixed(1);
+  document.getElementById('calcIncome').textContent = '$' + (tokens * monthlyPerToken).toFixed(2);
+  // Update quick amount highlight
+  document.querySelectorAll('.quick-amount').forEach(q => q.classList.remove('active'));
+}
+
+function setAmount(amt, el) {
+  document.getElementById('investInput').value = amt;
+  document.querySelectorAll('.quick-amount').forEach(q => q.classList.remove('active'));
+  el.classList.add('active');
+  calcInvestment();
+}
+
+// ===== CONFIRMATION =====
+function renderConfirmSummary() {
+  const p = selectedProperty;
+  if (!p) return;
+  const tokenPrice = p.val / p.tokens;
+  const tokens = (investAmount || 500) / tokenPrice;
+  const monthlyPerToken = (p.rent * 0.8) / p.tokens;
+  document.getElementById('confirmSummary').innerHTML = `
+    <div class="line"><span class="label">${t('lblProperty')}</span><span class="value">${p.addr}</span></div>
+    <div class="line"><span class="label">${t('lblInvestment')}</span><span class="value">$${(investAmount || 500).toLocaleString()}</span></div>
+    <div class="line"><span class="label">${t('lblTokensRecv')}</span><span class="value total">${tokens.toFixed(1)} ${t('tokensUnit')}</span></div>
+    <div class="line"><span class="label">${t('lblEstMonthly')}</span><span class="value" style="color:#5eead4;">$${(tokens * monthlyPerToken).toFixed(2)}</span></div>
+    <div class="line"><span class="label">${t('lblAnnualYield')}</span><span class="value" style="color:#fbbf24;">${p.yield}%</span></div>
+  `;
+  applyLang();
+}
+
+function goToConfirm() {
+  renderConfirmSummary();
+  pushPage('confirm');
+}
+
+function selectPay(el) {
+  document.querySelectorAll('.payment-option').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  selectedPay = el.querySelector('.pay-label').textContent;
+}
+
+function confirmInvestment() {
+  const tok = (investAmount / (selectedProperty.val / selectedProperty.tokens)).toFixed(1);
+  document.getElementById('modalTokens').textContent = tok;
+  document.getElementById('modalProperty').textContent = selectedProperty.city;
+  // Update modal sub text with i18n, preserving the highlight spans
+  document.getElementById('modalSub').innerHTML = t('modalSub')
+    .replace('{tokens}', `<span class="modal-highlight">${tok}</span>`)
+    .replace('{prop}', `<span class="modal-highlight">${selectedProperty.city}</span>`);
+  applyLang();
+  document.getElementById('successModal').classList.add('show');
+}
+
+function closeModal(goTo) {
+  document.getElementById('successModal').classList.remove('show');
+  if (goTo === 'portfolio') {
+    pageStack = ['portfolio'];
+    switchPage('portfolio');
+    renderPortfolio();
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.page === 'portfolio'));
+    document.getElementById('backBtn').classList.remove('visible');
+  } else {
+    pageStack = ['explore'];
+    switchPage('explore');
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.page === 'explore'));
+    document.getElementById('backBtn').classList.remove('visible');
+  }
+}
+
+// ===== PORTFOLIO =====
+function renderPortfolio() {
+  let totalInvested = 0, totalValue = 0, totalReturns = 0;
+  const list = document.getElementById('holdingsList');
+  applyLang();
+  list.innerHTML = userHoldings.map(h => {
+    const p = properties[h.pid];
+    const curVal = p.val / p.tokens * h.tokens;
+    const returns = (curVal - h.invested);
+    totalInvested += h.invested;
+    totalValue += curVal;
+    totalReturns += returns;
+    const monthlyPerToken = (p.rent * 0.8) / p.tokens;
+    const monthIncome = h.tokens * monthlyPerToken;
+    return `<div class="holding-item">
+      <div class="holding-icon" style="background:${p.color}22;">🏠</div>
+      <div class="holding-info"><h4>${p.city}</h4><div class="sub">${h.tokens} ${t('tokensUnit')} · ${p.addr.split(',')[0]}</div></div>
+      <div class="holding-right"><div class="val">$${curVal.toFixed(0)}</div><div class="chg">+$${monthIncome.toFixed(2)}${t('perMonth')}</div></div>
+    </div>`;
+  }).join('');
+  document.getElementById('portInvested').textContent = '$' + totalInvested.toLocaleString();
+  document.getElementById('portValue').textContent = '$' + totalValue.toFixed(0);
+  document.getElementById('portReturns').textContent = '$' + totalReturns.toFixed(2);
+  document.getElementById('portReturnPct').textContent = '+' + (totalReturns/totalInvested*100).toFixed(2) + '%';
+  renderChart();
+}
+
+function renderChart() {
+  const bars = document.getElementById('chartBars');
+  const vals = [970, 985, 1002, 1015, 1028, 1037];
+  const max = Math.max(...vals);
+  bars.innerHTML = vals.map(v => `<div class="chart-bar" style="height:${(v/max)*100}%;"></div>`).join('');
+}
+
+// ===== INCOME =====
+function renderIncome(filter) {
+  const container = document.getElementById('incomeTimeline');
+  const pNames = ['123 Main St', '456 Oak Ave', '789 Pine Rd'];
+  let data = incomeData;
+  if (filter && filter !== 'all') {
+    const idx = ['Main','Oak','Pine'].indexOf(filter);
+    data = incomeData.map(m => ({ month:m.month, items:m.items.filter(i => i.pid === idx) }));
+  }
+  applyLang();
+  const statusPaid = lang.current === 'zh' ? '✅ 已發放' : '✅';
+  const monthNamesZh = {'January':'1月','February':'2月','March':'3月','April':'4月','May':'5月','June':'6月','July':'7月','August':'8月','September':'9月','October':'10月','November':'11月','December':'12月'};
+  const fmtMonth = lang.current === 'zh' ? m => {
+    const parts = m.split(' ');
+    return (monthNamesZh[parts[0]] || parts[0]) + ' ' + (parts[1]||'');
+  } : m => m;
+  container.innerHTML = data.slice().reverse().map(m => `
+    <div class="income-month">
+      <div class="month-header">${fmtMonth(m.month)}</div>
+      ${m.items.map(i => `
+        <div class="income-item">
+          <span class="prop">${pNames[i.pid]}</span>
+          <span><span class="amt">$${i.amt.toFixed(2)}</span> <span class="status">${statusPaid}</span></span>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>

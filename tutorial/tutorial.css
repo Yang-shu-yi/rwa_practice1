@@ -1,0 +1,203 @@
+/* ==========================================================
+   tutorial.css — Interactive Beginner Tutorial Overlay
+   ========================================================== */
+
+/* ---------- Tutorial Overlay ---------- */
+.tutorial-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  pointer-events: none;
+}
+
+.tutorial-overlay.active {
+  display: block;
+  pointer-events: auto;
+}
+
+/* Backdrop with spotlight effect */
+.tutorial-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+/* Highlight ring around target element */
+.tutorial-highlight {
+  position: absolute;
+  border-radius: 16px;
+  box-shadow: 0 0 0 4px rgba(94, 234, 212, 0.6), 0 0 30px rgba(94, 234, 212, 0.2);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 201;
+}
+
+/* ---------- Tutorial Tooltip ---------- */
+.tutorial-tooltip {
+  position: absolute;
+  z-index: 202;
+  max-width: 340px;
+  width: calc(100% - 40px);
+  background: linear-gradient(145deg, #1a1f35, #0f1525);
+  border: 1px solid var(--border-accent);
+  border-radius: 20px;
+  padding: 24px 20px 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  animation: modalIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: auto;
+}
+
+.tutorial-tooltip.bottom {
+  transform: translateY(16px);
+}
+
+.tutorial-tooltip.top {
+  transform: translateY(-16px);
+}
+
+/* Arrow pointer */
+.tutorial-tooltip::before {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #1a1f35;
+  border-left: 1px solid var(--border-accent);
+  border-top: 1px solid var(--border-accent);
+  transform: rotate(45deg);
+}
+
+.tutorial-tooltip.bottom::before {
+  top: -8px;
+  left: 30px;
+}
+
+.tutorial-tooltip.top::before {
+  bottom: -8px;
+  left: 30px;
+  border-left: none;
+  border-top: none;
+  border-right: 1px solid var(--border-accent);
+  border-bottom: 1px solid var(--border-accent);
+}
+
+/* Step indicator */
+.tutorial-step-indicator {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.tutorial-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.tutorial-dot.active {
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(94, 234, 212, 0.4);
+  width: 24px;
+  border-radius: 4px;
+}
+
+/* Title */
+.tutorial-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--text-primary);
+}
+
+/* Description */
+.tutorial-desc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+
+/* Buttons */
+.tutorial-btns {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.tutorial-btn-back {
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.tutorial-btn-back:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.tutorial-btn-next {
+  padding: 10px 24px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  border: none;
+  color: var(--bg-primary);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+}
+
+.tutorial-btn-next:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-accent);
+}
+
+.tutorial-btn-skip {
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.tutorial-btn-skip:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
+}
+
+/* Responsive: Full screen on mobile */
+@media (max-width: 400px) {
+  .tutorial-tooltip {
+    left: 12px !important;
+    right: 12px !important;
+    width: auto;
+    max-width: none;
+    bottom: 80px !important;
+    top: auto !important;
+    transform: none !important;
+    border-radius: 16px;
+  }
+
+  .tutorial-tooltip::before {
+    display: none;
+  }
+
+  .tutorial-highlight {
+    border-radius: 12px;
+  }
+}

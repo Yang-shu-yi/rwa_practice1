@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title id="pageTitle">RealRWA — Tokenized Real Estate</title>
+
+  <!-- ===== CSS Modules ===== -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="tutorial/tutorial.css">
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- ===== HEADER ===== -->
+    <header class="header">
+      <div class="header-left">
+        <button class="header-back" id="backBtn" onclick="RWA.goBack()">←</button>
+        <div>
+          <div class="logo">Real<span>RWA</span></div>
+          <div class="logo-sub" id="logoSub">TOKENIZED REAL ESTATE</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="tutorial-btn" id="tutorialBtn" onclick="RWA.tutorialStart()">Guide</button>
+        <button class="lang-toggle" id="langBtn" onclick="RWA.toggleLang()">
+          <span class="active-lang">EN</span> | 中文
+        </button>
+      </div>
+    </header>
+
+    <!-- ===== PAGES ===== -->
+    <div class="pages">
+
+      <!-- PAGE 1: EXPLORE -->
+      <div class="page active" id="page-explore">
+        <div class="flex-between mb-8" style="margin-top:4px;">
+          <span class="section-title" style="margin:0;" data-i18n="availProps">Available Properties</span>
+          <span style="font-size:12px;color:var(--text-tertiary);">
+            <span id="propCount">6</span> <span data-i18n="propsCount">properties</span>
+          </span>
+        </div>
+        <div class="filter-bar" id="filterBar">
+          <span class="filter-chip active" data-filter="all" data-i18n="filterAll">All</span>
+          <span class="filter-chip" data-filter="detroit">Detroit</span>
+          <span class="filter-chip" data-filter="atlanta">Atlanta</span>
+          <span class="filter-chip" data-filter="orlando">Orlando</span>
+          <span class="filter-chip" data-filter="high-yield" data-i18n="filterHighYield">High Yield</span>
+        </div>
+        <div class="property-grid" id="propertyGrid"></div>
+      </div>
+
+      <!-- PAGE 2: PROPERTY DETAIL -->
+      <div class="page" id="page-detail">
+        <div id="detailContent"></div>
+      </div>
+
+      <!-- PAGE 3: CONFIRMATION -->
+      <div class="page" id="page-confirm">
+        <div class="section-title" data-i18n="confirmTitle">Confirm Investment</div>
+        <div class="summary-card" id="confirmSummary"></div>
+        <div class="section-title mt-16" data-i18n="paymentMethod">Payment Method</div>
+        <div class="payment-options">
+          <div class="payment-option active" onclick="RWA.selectPay(this)">
+            <div class="pay-icon">◈</div>
+            <div class="pay-label">USDC</div>
+          </div>
+          <div class="payment-option" onclick="RWA.selectPay(this)">
+            <div class="pay-icon">💳</div>
+            <div class="pay-label" data-i18n="creditCard">Credit Card</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;" data-i18n="settlement">Settlement: T+1 business day</div>
+        <button class="btn-primary" onclick="RWA.confirmInvestment()" data-i18n="btnConfirm">Confirm Investment</button>
+      </div>
+
+      <!-- PAGE 4: PORTFOLIO -->
+      <div class="page" id="page-portfolio">
+        <div class="section-title" data-i18n="portTitle">Portfolio Overview</div>
+        <div class="stat-row">
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="lblInvested">Invested</div>
+            <div class="stat-value small" id="portInvested">$1,000</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="lblValue">Value</div>
+            <div class="stat-value small green" id="portValue">$1,037</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="lblReturns">Returns</div>
+            <div class="stat-value small gold" id="portReturns">$66.20</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="lblReturnPct">Return %</div>
+            <div class="stat-value small green" id="portReturnPct">+6.62%</div>
+          </div>
+        </div>
+        <div class="card" style="padding:12px 16px;">
+          <div class="flex-between">
+            <span style="font-size:12px;color:var(--text-tertiary);" data-i18n="chartLabel">Portfolio Value (Last 6M)</span>
+          </div>
+          <div class="chart-bars" id="chartBars"></div>
+          <div class="flex-between" style="font-size:10px;color:var(--text-muted);">
+            <span data-i18n="chartJan">Jan</span>
+            <span data-i18n="chartFeb">Feb</span>
+            <span data-i18n="chartMar">Mar</span>
+            <span data-i18n="chartApr">Apr</span>
+            <span data-i18n="chartMay">May</span>
+            <span data-i18n="chartJun">Jun</span>
+          </div>
+        </div>
+        <div class="section-title" data-i18n="yourHoldings">Your Holdings</div>
+        <div class="card" id="holdingsList"></div>
+      </div>
+
+      <!-- PAGE 5: INCOME -->
+      <div class="page" id="page-income">
+        <div class="income-total">
+          <div style="font-size:12px;color:var(--text-tertiary);" data-i18n="totalEarned">Total Earned All Time</div>
+          <div class="big">$66.20</div>
+          <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">
+            <span data-i18n="thisMonth">This month:</span>
+            <span style="color:var(--accent);font-weight:600;">$6.77</span>
+          </div>
+        </div>
+        <div class="sub-tabs" id="incomeTabs">
+          <span class="sub-tab active" data-filter="all" data-i18n="filterAll">All</span>
+          <span class="sub-tab" data-filter="Main">123 Main St</span>
+          <span class="sub-tab" data-filter="Oak">456 Oak Ave</span>
+          <span class="sub-tab" data-filter="Pine">789 Pine Rd</span>
+        </div>
+        <div id="incomeTimeline"></div>
+      </div>
+
+      <!-- PAGE 6: PROFILE -->
+      <div class="page" id="page-profile">
+        <div class="profile-avatar">👤</div>
+        <div class="profile-name">Alex Chen</div>
+        <div class="profile-email">alex.chen@email.com</div>
+        <div class="card" style="padding:8px;">
+          <div class="profile-item">
+            <span class="p-icon">👤</span>
+            <span class="p-label" data-i18n="personalInfo">Personal Info</span>
+            <span class="p-arrow">›</span>
+          </div>
+          <div class="profile-item">
+            <span class="p-icon">🔔</span>
+            <span class="p-label" data-i18n="notifications">Notifications</span>
+            <span class="p-arrow">›</span>
+          </div>
+          <div class="profile-item">
+            <span class="p-icon">🔒</span>
+            <span class="p-label" data-i18n="security">Security</span>
+            <span class="p-arrow">›</span>
+          </div>
+          <div class="profile-item">
+            <span class="p-icon">📄</span>
+            <span class="p-label" data-i18n="documents">Documents</span>
+            <span class="p-arrow">›</span>
+          </div>
+          <div class="profile-item">
+            <span class="p-icon">⚙️</span>
+            <span class="p-label" data-i18n="settings">Settings</span>
+            <span class="p-arrow">›</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /pages -->
+
+    <!-- ===== TAB BAR ===== -->
+    <nav class="tabbar" id="tabbar">
+      <button class="tab active" data-page="explore" onclick="RWA.navigateTo(this)">
+        <span class="tab-icon">🏠</span>
+        <span data-i18n="tabExplore">Explore</span>
+      </button>
+      <button class="tab" data-page="portfolio" onclick="RWA.navigateTo(this)">
+        <span class="tab-icon">📊</span>
+        <span data-i18n="tabPortfolio">Portfolio</span>
+      </button>
+      <button class="tab" data-page="income" onclick="RWA.navigateTo(this)">
+        <span class="tab-icon">💰</span>
+        <span data-i18n="tabIncome">Income</span>
+      </button>
+      <button class="tab" data-page="profile" onclick="RWA.navigateTo(this)">
+        <span class="tab-icon">👤</span>
+        <span data-i18n="tabProfile">Profile</span>
+      </button>
+    </nav>
+
+    <!-- ===== SUCCESS MODAL ===== -->
+    <div class="modal-overlay" id="successModal">
+      <div class="modal-box">
+        <div class="modal-icon">🎉</div>
+        <div class="modal-title" data-i18n="modalTitle">Congratulations!</div>
+        <div class="modal-sub" id="modalSub">
+          You now own <span class="modal-highlight" id="modalTokens">0</span> tokens
+          in <span class="modal-highlight" id="modalProperty">Property</span>
+        </div>
+        <div class="modal-btns">
+          <button class="btn-primary" onclick="RWA.closeModal('portfolio')" data-i18n="btnPortfolio">View My Portfolio</button>
+          <button class="btn-secondary" onclick="RWA.closeModal('explore')" data-i18n="btnExplore">Keep Exploring</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /app -->
+
+  <!-- ===== JS Modules (order matters) ===== -->
+  <script src="js/data/properties.js"></script>
+  <script src="js/utils/format.js"></script>
+  <script src="js/utils/dom.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/pages/explore.js"></script>
+  <script src="js/pages/detail.js"></script>
+  <script src="js/pages/confirm.js"></script>
+  <script src="js/pages/portfolio.js"></script>
+  <script src="js/pages/income.js"></script>
+  <script src="tutorial/tutorial.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
